@@ -18,6 +18,7 @@ A standalone conversion service, studio, and multi-customer integration hub comp
 - [API](#api)
 - [Working with Liquid templates](#working-with-liquid-templates)
 - [Customer pipelines & Vault](#customer-pipelines--vault)
+- [MCP server](#mcp-server)
 - [Configuration](#configuration)
 - [Docker](#docker)
 - [Project layout](#project-layout)
@@ -280,6 +281,17 @@ customers/
 ```
 
 Target credentials in `config.yaml` (`targets.fhirServer.auth` with `oauth2_client_credentials` / `bearer` / `basic`, and `targets.hl7v2Gateway.auth`) use URI secret references (`aws-sm://`, `vault://`, `infisical://`, `file://`, `env://`) with `#jsonKey` extraction, in-memory TTL caching, and automatic `401` secret/token refresh. Full walkthrough and annotated `config.yaml`: [Customer pipelines & Vault](docs/features/customer-pipelines.md).
+
+## MCP server
+
+The Studio server can expose customer tools to agents (Claude Code, OpenCode) at `/mcp` over Streamable HTTP. It is off by default and returns `404` unless both `MCP_ENABLED=true` and `CONVERT_API_KEY` are set. Only hostnames in `MCP_ALLOWED_HOSTS` (default `localhost,127.0.0.1,[::1]`) are accepted in `Host` and `Origin`.
+
+```sh
+MCP_ENABLED=true CONVERT_API_KEY=change-me npm start
+claude mcp add --transport http fhir-converter http://localhost:2019/mcp --header "Authorization: Bearer change-me"
+```
+
+Tools: `list_customers`, `get_customer`, `list_templates`, `read_template`, `list_filters`, `convert` (inbound HL7v2 → FHIR or outbound FHIR → HL7v2 with a customer's templates; never delivers), `create_customer` (directions plus an `empty` or `baseline` starting point), `update_customer_config` (credentials only as `secretRef` URIs), `write_template`, and per-customer tests under `customers/<id>/tests/` with `add_test_case` (stores the current output as expected), `list_test_cases`, and `run_tests`; plus `validate_fhir`, `fhir_send`, and `hl7v2_send` to a customer's configured target (auth from its `secretRef`s) or any URL without auth. Both send tools honour `ENABLE_OUTBOUND_DELIVERY=false`, and each send writes an audit line (status, `mcp:<tool>@<host>`, MSH-10) without the body.
 
 ## Configuration
 

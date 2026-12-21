@@ -1,5 +1,5 @@
 import assert from "assert";
-import {mkdir, mkdtemp, rm, symlink, writeFile} from "fs/promises";
+import {mkdir, mkdtemp, readFile, rm, symlink, writeFile} from "fs/promises";
 import os from "os";
 import path from "path";
 import {CUSTOMERS_LOCATION} from "../constants/constants.js";
@@ -7,9 +7,11 @@ import {createSecretResolver} from "../vault/secretResolver.js";
 import {convertInlineHl7v2} from "../workers/worker.js";
 import {
     clearCustomerCache,
+    createCustomer,
     getRedactedCustomerSummary,
     listCustomers,
     loadCustomer,
+    updateCustomerConfig,
     validateCustomerId,
     verifyCustomerInboundAuth
 } from "./customerConfig.js";
@@ -623,6 +625,41 @@ describe("customers (customerConfig & customerPipeline)", function () {
                     process.env.ENABLE_OUTBOUND_DELIVERY = prevEnv;
                 }
             }
+        });
+    });
+
+    describe("customer directions, create and update (specs/mcp/02)", function () {
+        it("loads example-hospital with both directions when directions is absent", async function () {
+            const customer = await loadCustomer("example-hospital", CUSTOMERS_LOCATION, {bypassCache: true});
+            assert.deepStrictEqual(customer.directions, ["inbound", "outbound"]);
+        });
+
+        it("rejects invalid directions", async function () {
+            for (const directions of [[], ["sideways"], ["inbound", "inbound"], "inbound"]) {
+                await assert.rejects(
+                    createCustomer(tempCustomersRoot, {customerId: "bad-dir", name: "Bad", directions, startingPoint: "empty"}),
+                    /directions/
+                );
+            }
+        });
+
+        it("updates config.yaml, keeps the leading comment block, and refuses invalid results", async function () {
+            await createCustomer(tempCustomersRoot, {customerId: "keep-header", name: "Keep", startingPoint: "baseline"});
+            const configPath = path.join(tempCustomersRoot, "keep-header", "config.yaml");
+            const original = await readFile(configPath, "utf8");
+            await writeFile(configPath, "# Header line 1\n# Header line 2\n\n" + original);
+
+            const updated = await updateCustomerConfig(tempCustomersRoot, "keep-header", {
+                directions: ["outbound"],
+                identifiers: {assigningAuthority: "KEEP"}
+            });
+            assert.deepStrictEqual(updated.directions, ["outbound"]);
+            assert.strictEqual(updated.identifiers.assigningAuthority, "KEEP");
+            const written = await readFile(configPath, "utf8");
+            assert.ok(written.startsWith("# Header line 1\n# Header line 2\n\n"));
+
+            await assert.rejects(updateCustomerConfig(tempCustomersRoot, "keep-header", {defaults: "nope"}), /defaults/);
+            assert.strictEqual(await readFile(configPath, "utf8"), written);
         });
     });
 });

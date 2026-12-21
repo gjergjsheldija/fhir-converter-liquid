@@ -118,3 +118,12 @@ Not started. One spec per change. Specs 14 and 22 stay blocked and are not in th
 - `specs/r2-boundary/04-identifier-conventions.md` — **Done (2026-11-27)** — Documented identifier systems, `CX-4` mapping, `identifiers.json` site-pack rules, uniqueness scope, `requireCorrelationIds` asymmetry, and onboarding checklist in `docs/r2-contract/identifiers.md`. No code changes.
 - `specs/r2-boundary/05-sequence-diagrams.md` — **Done (2026-11-27)** — Added top-level ownership overview and 5 Mermaid sequence diagrams (success, duplicate, rejected, R2 unavailable, outbound) in `docs/r2-contract/flows.md`. No code changes.
 - `specs/r2-boundary/06-examples-as-sent-to-r2.md` — **Done (2026-11-27)** — Conditional-update `sent.json` per example, minimal Patient/Encounter/DocumentReference customer templates (shared `R2/` partials), PDF in `DocumentReference.content`, inbound `422` for missing `MSH-10`/`PID-3`/`PV1-19`/`TXA-12`, new `07-missing-identifier`.
+
+---
+
+## MCP track (`specs/mcp/00-order.md`)
+
+- `specs/mcp/01-mount-mcp-read-and-convert.md` — **Done (2026-12-21)** — `/mcp` (Streamable HTTP) on the Studio app with a fail-closed gate, bearer key, and Host/Origin check; read-only customer and template tools plus `convert` in both directions.
+- `specs/mcp/02-create-and-edit-customers.md` — **Done (2026-12-21)** — `create_customer` (directions, empty/baseline), `update_customer_config` (secretRefs only), `write_template`.
+- `specs/mcp/03-per-customer-test-cases.md` — **Done (2026-12-21)** — `customers/<id>/tests/{inbound,outbound}/<case>/`; `add_test_case` stores current output, `run_tests` diffs.
+- `specs/mcp/04-validate-and-send.md` — **Done (2026-12-21)** — `validate_fhir`, `fhir_send`, `hl7v2_send` (customer target or any URL), honouring `ENABLE_OUTBOUND_DELIVERY`.

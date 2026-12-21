@@ -19,7 +19,7 @@ function httpError(status, message) {
     return error;
 }
 
-function isOutboundDeliveryDisabled() {
+export function isOutboundDeliveryDisabled() {
     return process.env.ENABLE_OUTBOUND_DELIVERY === "false" || process.env.ENABLE_OUTBOUND_DELIVERY === "0";
 }
 
@@ -37,7 +37,7 @@ export function buildCustomerContext(customer) {
     };
 }
 
-function mapFhirDeliveryMode(mode) {
+export function mapFhirDeliveryMode(mode) {
     if (mode === "conditional_create") {
         return {conditional: true};
     }
