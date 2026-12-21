@@ -87,7 +87,6 @@ src/service-samples/
 .agents/
 .opencode/
 .vscode/
-AGENTS.md
 
 # conversion failure log (local runtime data)
 data/conversion-failures.jsonl*

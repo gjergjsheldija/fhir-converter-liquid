@@ -28,6 +28,7 @@ import registerCustomersRoutes from "./routes/customers.routes.js";
 import registerFhirAndOpsRoutes from "./routes/fhirAndOps.routes.js";
 import registerProjectsRoutes from "./routes/projects.routes.js";
 import registerStudioRoutes from "./routes/studio.routes.js";
+import registerMcpRoute from "./lib/mcp/mcp.js";
 
 const metricsMiddleware = promMid({includeMethod: true});
 
@@ -113,6 +114,13 @@ export default function (app, poolOrOptions) {
         requireApiKey,
         secretResolver: options.secretResolver,
         workerPool
+    });
+    registerMcpRoute(app, {
+        workerPool,
+        recorder,
+        requireApiKey,
+        customersRoot: options.customersRoot,
+        secretResolver: options.secretResolver
     });
 
     app.use(jsonErrorHandler);
